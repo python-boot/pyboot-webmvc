@@ -22,6 +22,8 @@ from starlette.types import Scope, Receive, Send  # noqa: F401
 
 _logger = Logger('dataflowx.context.webmvc')
 
+_config_prefix = 'dataflowx.web'
+
 antmatcher = AntPathMatcher()    
 # # 提取路径中的变量
 # variables = matcher.extract_uri_template_variables("/users/{id}", "/users/123")
@@ -467,7 +469,7 @@ class AsyncStaticFiles(_SF):
             raise
 
 
-@Context.Configurationable(prefix='context.web.static')
+@Context.Configurationable(prefix=f'{_config_prefix}.static')
 def _config_init_staticFiles(config):
     if not config:
         return
@@ -490,7 +492,7 @@ def _config_init_staticFiles(config):
             _logger.DEBUG(f'静态文件ROOT目录路径映射/-{config['root']}')
     
 
-@Context.Configurationable(prefix='context.web.proxy')
+@Context.Configurationable(prefix=f'{_config_prefix}.proxy')
 def _config_init_proxy(config):
     if not config:
         return
@@ -518,7 +520,7 @@ def _config_init_proxy(config):
         
     
 
-@Context.Configurationable(prefix='context.web.cors')
+@Context.Configurationable(prefix=f'{_config_prefix}.cors')
 def _config_cors_filter(config):
     _logger.DEBUG(f'CORS过滤器装饰器信息=[{config}]')
     
