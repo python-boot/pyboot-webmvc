@@ -1,0 +1,4 @@
+antpathmatcher==1.0.1
+fastapi==0.120.4
+pyboot-dataflow
+starlette==0.48.0
