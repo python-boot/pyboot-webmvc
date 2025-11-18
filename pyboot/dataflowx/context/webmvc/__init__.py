@@ -2,12 +2,13 @@
 from typing import Callable
 from starlette.middleware.base import BaseHTTPMiddleware
 from pyboot.commons.utils.log import Logger
+from pyboot.commons.utils.antpath import match
 from pyboot.commons.utils.utils import str_isEmpty,str_strip, ReponseVO, get_list_from_dict, get_float_from_dict, get_int_from_dict, get_bool_from_dict,current_millsecond
 from pyboot.commons.utils.reflect import get_methodname,get_fullname
 from pyboot.dataflow.module import Context, WebContext
 from pyboot.dataflow.utils.web.asgi import CustomJSONResponse,get_ipaddr  
 from pyboot.dataflow.utils.web.asgi_proxy import AdvancedProxyService,ProxyConfig
-from antpathmatcher import AntPathMatcher
+# from antpathmatcher import AntPathMatcher
 from fastapi import Request, FastAPI, APIRouter, Depends
 import functools
 from fastapi.exceptions import RequestValidationError,HTTPException
@@ -24,7 +25,7 @@ _logger = Logger('dataflowx.context.webmvc')
 
 _config_prefix = 'dataflowx.web'
 
-antmatcher = AntPathMatcher()    
+# antmatcher = AntPathMatcher()    
 # # 提取路径中的变量
 # variables = matcher.extract_uri_template_variables("/users/{id}", "/users/123")
 # print(variables) # 输出: {'id': '123'}
@@ -349,14 +350,16 @@ def _register_all_filter(_app:FastAPI):
                 async def new_func(request: Request, call_next):   
                     if excludes_snap is not None and len(excludes_snap)>0 :
                         for o in excludes_snap:
-                            if antmatcher.match(o, request.url.path):                        
+                            # if antmatcher.match(o, request.url.path):                        
+                            if match(o, request.url.path):
                                 return await call_next(request)                                                
                     
                     matched = False
                     _logger.DEBUG(f'检查{paths_snap} = {request.url.path}')
                     if paths_snap is not None and len(paths_snap)>0:
                         for o in paths_snap:
-                            if antmatcher.match(o, request.url.path):
+                            # if antmatcher.match(o, request.url.path):
+                            if match(o, request.url.path):
                                 matched = True
                                 break
                     else:

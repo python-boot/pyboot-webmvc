@@ -11,7 +11,7 @@ maintainers = [{name = "joinsunsoft", email = "inthirties.liu@hotmail.com"}]
 requires-python = ">=3.12.10"
 description = "Pyboot-webmvc is an open-source Pyboot extension package An extended WebMVC component built on PyBoot that delivers Spring WebMVC-like features—request mappings, interceptors, and RESTful controllers—out of the box."
 dependencies = [
-    "antpathmatcher==1.0.1",
+    # "antpathmatcher==1.0.1",
     "fastapi==0.120.4",
     "pyboot-dataflow",
     "starlette==0.48.0",
