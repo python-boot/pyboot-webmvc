@@ -43,6 +43,9 @@ def Controller(app:FastAPI|APIRouter=None, *, prefix: str = "", **ka):
         router = APIRouter(prefix=prefix, **ka)
         _logger.WARN(f'{get_fullname(cls)}=>Path:{prefix}')
         cls_inst = cls()
+        
+        Context.getContext().registerBean(get_fullname(cls), cls_inst)
+        _c = 0
         # 获取类的所有方法
         for name, method in inspect.getmembers(cls_inst, predicate=inspect.ismethod):
             # 检查方法是否有路由元数据
@@ -64,7 +67,7 @@ def Controller(app:FastAPI|APIRouter=None, *, prefix: str = "", **ka):
                 # 添加路由到路由器
                 RequestBind._RequestMapping(path=path, api=router, tag=tag, **kwargs)(endpoint)                
                 _logger.WARN(f'绑定{get_methodname(method)}方法，Method:{tag}, Path:{path}')
-                
+                _c += 1
                 # router.add_api_route(
                 #     path, 
                 #     endpoint, 
@@ -86,6 +89,9 @@ def Controller(app:FastAPI|APIRouter=None, *, prefix: str = "", **ka):
                 raise Context.ContextException(f'{get_fullname(app)}参数类型出错，app只能是FastAPI或者APIRouter对象，或者为空，通过cls.router获取后设置')
         else:
             _logger.WARN(f'{get_fullname(cls)}没有设置FastAPI或者APIRouter对象，需要通过手动获取cls.router后进行request绑定映射到路径{prefix}')
+            
+        _logger.INFO(f'Controller类{get_fullname(cls)}={cls_inst}使用Prefix={prefix}注册路由完成,共有{_c}个方法进行了RequestBind映射')
+        
         return cls
     
     return decorator
@@ -508,7 +514,8 @@ def _config_init_proxy(config):
     @Context.Service()
     def init_proxy_config():
         _proxy_config = ProxyConfig(
-            timeout=get_float_from_dict(config, "timeout", 30.0),
+            timeout=get_float_from_dict(config, "timeout", 30.0),            
+            stream_timeout=get_float_from_dict(config, "stream_timeout", None),
             max_connections=get_int_from_dict(config, "max_connections", 100),
             enable_caching=get_bool_from_dict(config, "enable_caching", False),
             cache_ttl=get_int_from_dict(config, "cache_ttl", 300),
